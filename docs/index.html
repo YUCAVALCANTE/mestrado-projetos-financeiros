@@ -69,6 +69,37 @@ footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 
   .duas, .limites { grid-template-columns: 1fr; }
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="tema-editorial">
+  /* Estética editorial de yucavalcante.com: papel, tinta e um único vermelho */
+  :root, :root:not([data-theme="light"]) { color-scheme: light; --bg: #f1ede4; --panel: #f7f4ed; --text: #151515; --muted: #66635c; --line: rgba(21,21,21,.14); --fill: #e6e0d2; --accent: #cf2a15; --ok: #5f7f72; --bad: #cf2a15; --code: #ebe6da; }
+  @media (prefers-color-scheme: dark) { :root, :root:not([data-theme="light"]) { color-scheme: dark; --bg: #161513; --panel: #201f1b; --text: #f1ede4; --muted: #a39e93; --line: rgba(241,237,228,.14); --fill: #2a2924; --accent: #e0432a; --ok: #8fb3a4; --bad: #e0432a; --code: #1c1b18; } }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #161513; --panel: #201f1b; --text: #f1ede4; --muted: #a39e93; --line: rgba(241,237,228,.14); --fill: #2a2924; --accent: #e0432a; --ok: #8fb3a4; --bad: #e0432a; --code: #1c1b18; }
+
+  body { font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2 { letter-spacing: -.03em; font-weight: 700; }
+  ::selection { background: rgba(207, 42, 21, .22); }
+
+  .top a { color: var(--text); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+  .top a::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .top a:hover { color: var(--accent); }
+  h1 { font-size: clamp(2.2rem, 5.4vw, 3.4rem); line-height: 1.02; }
+  .btn { border-radius: 999px !important; border: 1.5px solid var(--text) !important; background: transparent !important; color: var(--text) !important; }
+  .btn:hover { background: var(--text) !important; color: var(--bg) !important; }
+  .btn.primario, .btn.primary { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+  .btn.primario:hover, .btn.primary:hover { background: #a91f0e !important; border-color: #a91f0e !important; }
+  .pill { background: transparent !important; border: 1px solid var(--line); color: var(--text) !important; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem !important; }
+  .pill::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 1px; }
+  .tile, .como div, .cel, .artigo, .trilha a, table, figure, .card, .caixa, .box { border-radius: 4px !important; box-shadow: none !important; }
+  .tile { border-top: 2px solid var(--text) !important; }
+  .tile b { color: var(--accent); }
+  blockquote { border-radius: 2px !important; border-left-color: var(--accent) !important; }
+  .trilha a span { background: var(--accent) !important; color: #fff !important; }
+  h2::before { content: ""; display: inline-block; width: .42em; height: .42em; border-radius: 50%; background: var(--accent); margin-right: .35em; vertical-align: .12em; }
+  th { text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; color: var(--muted); }
+</style>
 </head>
 <body>
 <div class="wrap">
