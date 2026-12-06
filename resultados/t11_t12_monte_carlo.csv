@@ -1,0 +1,10 @@
+pais,cambio,media,p05,mediana,p95,perda_pct,media_cauda_5pct
+Brasil,Deriva histórica,-0.56,-3.93,-0.74,3.42,62.59,-4.53
+Brasil,Deriva zero,0.93,-2.98,0.72,5.6,38.98,-3.66
+Brasil,Ensemble de previsão,0.24,-3.65,-0.04,5.02,50.55,-4.33
+México,Deriva histórica,0.06,-2.41,0.02,2.65,49.4,-2.93
+México,Deriva zero,1.21,-1.54,1.17,4.09,24.83,-2.11
+México,Ensemble de previsão,0.41,-2.33,0.34,3.35,42.3,-2.88
+Índia,Deriva histórica,0.19,-2.0,0.14,2.57,46.25,-2.43
+Índia,Deriva zero,1.03,-1.32,0.97,3.61,25.7,-1.78
+Índia,Ensemble de previsão,0.42,-1.8,0.39,2.75,39.26,-2.27

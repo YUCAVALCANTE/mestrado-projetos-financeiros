@@ -1,0 +1,10 @@
+pais,vinculo_usd_pct,teto_usd_mi,reducao_pct,limite_ativo
+Brasil,0,7.94,20.6,Deriva histórica / probabilidade de perda
+Brasil,50,8.84,11.6,Deriva histórica / probabilidade de perda
+Brasil,100,9.45,5.5,Deriva histórica / probabilidade de perda
+México,0,9.04,9.6,Deriva histórica / probabilidade de perda
+México,50,9.53,4.7,Deriva histórica / probabilidade de perda
+México,100,9.89,1.1,Deriva histórica / probabilidade de perda
+Índia,0,9.25,7.5,Deriva histórica / probabilidade de perda
+Índia,50,9.56,4.4,Deriva histórica / probabilidade de perda
+Índia,100,9.8,2.0,Deriva histórica / probabilidade de perda

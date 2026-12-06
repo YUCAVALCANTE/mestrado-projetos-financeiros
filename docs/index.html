@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mestrado · Análise crítica de projetos financeiros · Yury Cavalcante</title>
+<meta name="description" content="Dissertação do Mestrado em Gestão de Projetos (Universidad Isabel I, 2023, nota 10): previsão de câmbio, Monte Carlo e o critério Forecast-to-Decision Robustness para aprovar projetos em mercados emergentes. Resultados reproduzidos em Python.">
+<style>
+:root {
+  --bg: #f2f2f7; --panel: #fff; --text: #1c1c1e; --muted: #6e6e73; --line: rgba(60,60,67,.14);
+  --fill: rgba(120,120,128,.12); --accent: #0a66c2; --ok: #248a3d; --bad: #c0362c;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #000; --panel: #1c1c1e; --text: #f5f5f7; --muted: #98989d; --line: rgba(84,84,88,.55); --fill: rgba(120,120,128,.24); --accent: #4ea1ff; --ok: #30d158; --bad: #ff6961; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 64px; }
+.top { padding: 18px 0; font-size: .875rem; }
+.top a { text-decoration: none; }
+header { padding: 24px 0 8px; }
+.selo { display: inline-flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.pill { font-size: .75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--fill); color: var(--text); }
+.pill.verde { background: rgba(52,199,89,.16); color: var(--ok); }
+h1 { font-size: clamp(1.9rem, 4.6vw, 2.75rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 10px; }
+.orig { color: var(--muted); font-style: italic; margin: 0 0 18px; }
+.lede { font-size: 1.125rem; color: var(--muted); text-wrap: pretty; margin: 0; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600; font-size: .9375rem; }
+.btn.primario { background: var(--text); color: var(--bg); border-color: var(--text); }
+section { margin-top: 44px; }
+h2 { font-size: 1.5rem; letter-spacing: -.015em; margin: 0 0 8px; }
+.sub { color: var(--muted); margin: 0 0 18px; text-wrap: pretty; }
+.card { background: var(--panel); border-radius: 16px; padding: 20px; border: 1px solid var(--line); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.tile b { display: block; font-size: 1.75rem; letter-spacing: -.02em; line-height: 1.1; }
+.tile span { color: var(--muted); font-size: .875rem; }
+blockquote { margin: 0; padding: 18px 20px; background: var(--panel); border-left: 4px solid var(--accent); border-radius: 12px; font-size: 1.0625rem; }
+.etapas { counter-reset: e; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.etapas li { counter-increment: e; position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 56px; }
+.etapas li::before { content: counter(e); position: absolute; left: 16px; top: 14px; width: 26px; height: 26px; border-radius: 999px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: .8125rem; font-weight: 700; }
+.etapas b { display: block; }
+.etapas span { color: var(--muted); font-size: .9375rem; }
+figure { margin: 18px 0 0; background: #fff; border-radius: 14px; padding: 12px; border: 1px solid var(--line); }
+figure img { width: 100%; height: auto; display: block; }
+figcaption { color: #6e6e73; font-size: .8125rem; margin-top: 6px; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tabela { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; background: var(--panel); border-radius: 14px; overflow: hidden; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th { font-size: .8125rem; color: var(--muted); font-weight: 600; }
+td.n { text-align: right; }
+tr:last-child td { border-bottom: 0; }
+.formula { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--fill); padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: .9rem; }
+.limites { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+.limites div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.limites b { display: block; font-size: 1.25rem; }
+.limites span { color: var(--muted); font-size: .875rem; }
+.destaque { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+.destaque b.n { color: var(--bad); }
+ul.lim { margin: 0; padding-left: 20px; color: var(--muted); }
+ul.lim li { margin: 4px 0; }
+footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 720px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .duas, .limites { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top"><a href="https://yucavalcante.com/#academico">← Yury Cavalcante · Trabalhos acadêmicos</a></nav>
+
+  <header>
+    <div class="selo">
+      <span class="pill">Mestrado em Gestão de Projetos</span>
+      <span class="pill">Universidad Isabel I · Espanha · jan–ago/2023</span>
+      <span class="pill verde">nota 10 · média do curso 9,66</span>
+    </div>
+    <h1>Análise crítica de projetos financeiros em mercados emergentes</h1>
+    <p class="orig">Critical Analysis of Financial Projects: From Quantitative Mathematics and Predictive Models to Economic Understanding, Exploring Risks and Returns in Emerging Markets</p>
+    <p class="lede">Um projeto pode ter VPL positivo no cenário base e, ainda assim, perder dinheiro na maioria dos futuros plausíveis. A dissertação junta previsão de câmbio avaliada fora da amostra, fluxo de caixa descontado e 50 mil simulações de Monte Carlo para responder a uma pergunta de gestão: <b>quando aprovar um projeto em mercado emergente, e o que mudar quando ele não passa.</b></p>
+    <div class="acoes">
+      <a class="btn primario" href="dissertacao.pdf">Ler a dissertação (PDF, em inglês)</a>
+      <a class="btn" href="https://github.com/YUCAVALCANTE/mestrado-projetos-financeiros">Código e dados no GitHub</a>
+    </div>
+  </header>
+
+  <section aria-labelledby="t-numeros">
+    <h2 id="t-numeros" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Em números</h2>
+    <div class="tiles">
+      <div class="tile"><b>3</b><span>países: Brasil, México e Índia</span></div>
+      <div class="tile"><b>23 anos</b><span>de câmbio anual (2000–2022)</span></div>
+      <div class="tile"><b>50 mil</b><span>caminhos de Monte Carlo por configuração</span></div>
+      <div class="tile"><b>0 de 21</b><span>configurações passam na política de risco</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-pergunta">
+    <h2 id="t-pergunta">A pergunta</h2>
+    <blockquote>Como combinar matemática financeira, modelos de previsão avaliados com dados que eles não viram e interpretação econômica num critério transparente para avaliar riscos e retornos de projetos em mercados emergentes?</blockquote>
+    <p class="sub" style="margin-top:14px">Em mercados emergentes, boa parte do risco vem do câmbio: o projeto gera caixa em moeda local, mas o investidor mede o retorno em dólar. A pesquisa testa quatro proposições: (1) modelos mais complexos não necessariamente preveem melhor; (2) câmbio e taxa de desconto mudam a viabilidade mesmo com a operação igual; (3) a análise probabilística revela riscos que o VPL determinístico esconde; (4) redesenhar a exposição cambial e o capital pode tornar a aprovação mais robusta, com custo mensurável.</p>
+  </section>
+
+  <section aria-labelledby="t-metodo">
+    <h2 id="t-metodo">Como foi feito</h2>
+    <p class="sub">Um projeto hipotético e controlado (USD 10 milhões, cinco anos, fluxo inicial de 2,75 crescendo 8% ao ano) é avaliado nos três países com a mesma operação. Assim, as diferenças vêm do câmbio e da taxa de desconto, não de vantagens escondidas de cada caso.</p>
+    <ol class="etapas">
+      <li><b>Dados oficiais</b><span>Câmbio anual médio do Federal Reserve (G.5A) para real, peso mexicano e rúpia, 2000–2022.</span></li>
+      <li><b>Previsão fora da amostra</b><span>Ingênuo, deriva e AR(1), com janela expansiva e 12 anos de teste (2011–2022); MAE e RMSE.</span></li>
+      <li><b>Avaliação determinística</b><span>VPL e TIR em dólar em três cenários, depreciação de equilíbrio e sensibilidade à taxa.</span></li>
+      <li><b>Risco probabilístico</b><span>50 mil caminhos com reamostragem histórica, deriva zero e um ensemble ponderado pelo erro de previsão; incerteza operacional e de custo.</span></li>
+      <li><b>Forecast-to-Decision Robustness</b><span>A parcela do fluxo vinculada ao dólar vira variável de projeto, testada contra três limites de risco em todos os modelos.</span></li>
+      <li><b>Fronteira inversa de capital</b><span>Quando nada passa, calcula o investimento máximo que cumpre a política de risco.</span></li>
+      <li><b>Governança</b><span>Seis portões de decisão (G0 a G5) e gatilhos de monitoramento ligados a cada parte do modelo.</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="t-cambio">
+    <h2 id="t-cambio">1. Câmbio: a deriva prevê melhor que o modelo mais complexo</h2>
+    <p class="sub">O real teve as maiores oscilações; a rúpia, uma tendência mais gradual. Na previsão de um ano à frente, o modelo de deriva teve o menor erro nos três países, e o AR(1) não melhorou de forma consistente. É o alerta clássico de Meese e Rogoff: estrutura não garante previsão.</p>
+    <div class="duas">
+      <figure><img src="img/f1_cambio.png" alt="Índice do câmbio anual de Brasil, México e Índia entre 2000 e 2022, com base 100 em 2000" loading="lazy"><figcaption>Câmbio anual, 2000 = 100.</figcaption></figure>
+      <figure><img src="img/f2_rmse.png" alt="Erro quadrático médio da previsão por país e modelo; a deriva tem o menor erro nos três" loading="lazy"><figcaption>RMSE × 100 em pontos log, 2011–2022.</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-vpl">
+    <h2 id="t-vpl">2. O mesmo projeto, três resultados</h2>
+    <p class="sub">No cenário base, o VPL fica perto de zero nos três países; a depreciação que o projeto aguenta varia de 3,9% (Brasil) a 5,4% (México) ao ano. Com a mesma taxa de 13% e o mesmo câmbio, os três teriam exatamente o mesmo valor: é o controle interno do experimento.</p>
+    <div class="tabela">
+      <table>
+        <thead><tr><th>País</th><th>Pessimista</th><th>Base</th><th>Otimista</th><th>Depreciação de equilíbrio</th></tr></thead>
+        <tbody>
+          <tr><td>Brasil</td><td class="n">−4,58</td><td class="n">−0,32</td><td class="n">2,44</td><td class="n">3,88%</td></tr>
+          <tr><td>México</td><td class="n">−4,31</td><td class="n">0,11</td><td class="n">3,00</td><td class="n">5,36%</td></tr>
+          <tr><td>Índia</td><td class="n">−4,38</td><td class="n">−0,01</td><td class="n">2,84</td><td class="n">4,96%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:8px;font-size:.8125rem">VPL em USD milhões. TIR de −4,59%, 13,30% e 23,64% nos três cenários.</p>
+    <figure><img src="img/f3_sensibilidade.png" alt="VPL de cada país em função da depreciação anual da moeda local" loading="lazy"></figure>
+  </section>
+
+  <section aria-labelledby="t-mc">
+    <h2 id="t-mc">3. O que o VPL do cenário base não mostra</h2>
+    <p class="sub">Com 50 mil caminhos, a probabilidade de VPL negativo fica entre 46% e 63% quando a tendência histórica de depreciação se mantém, e entre 25% e 39% quando ela é removida. Um VPL médio perto de zero esconde uma chance alta de destruir valor.</p>
+    <figure><img src="img/f4_distribuicao.png" alt="Distribuição do VPL em 50 mil caminhos para os três países" loading="lazy"></figure>
+    <div class="tabela" style="margin-top:14px">
+      <table>
+        <thead><tr><th>País</th><th>Câmbio</th><th>Média</th><th>P05</th><th>Perda</th><th>Média dos 5% piores</th></tr></thead>
+        <tbody>
+          <tr><td>Brasil</td><td>deriva histórica</td><td class="n">−0,56</td><td class="n">−3,93</td><td class="n">62,6%</td><td class="n">−4,53</td></tr>
+          <tr><td>Brasil</td><td>deriva zero</td><td class="n">0,93</td><td class="n">−2,98</td><td class="n">39,0%</td><td class="n">−3,66</td></tr>
+          <tr><td>México</td><td>deriva histórica</td><td class="n">0,06</td><td class="n">−2,41</td><td class="n">49,4%</td><td class="n">−2,93</td></tr>
+          <tr><td>México</td><td>deriva zero</td><td class="n">1,21</td><td class="n">−1,54</td><td class="n">24,8%</td><td class="n">−2,11</td></tr>
+          <tr><td>Índia</td><td>deriva histórica</td><td class="n">0,19</td><td class="n">−2,00</td><td class="n">46,3%</td><td class="n">−2,43</td></tr>
+          <tr><td>Índia</td><td>deriva zero</td><td class="n">1,03</td><td class="n">−1,32</td><td class="n">25,7%</td><td class="n">−1,78</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-fdr">
+    <h2 id="t-fdr">4. Forecast-to-Decision Robustness</h2>
+    <p class="sub">A contribuição da dissertação. Em vez de escolher uma previsão e tratá-la como certa, o projeto precisa passar em <b>três representações do câmbio</b> ao mesmo tempo (deriva histórica, deriva zero e ensemble ponderado pelo erro) e em <b>três limites fixados antes de ver os resultados</b>. A variável de decisão é <i>h</i>, a parcela do fluxo operacional vinculada ao dólar por contratos de exportação ou indexação, com custo comercial de 3% × <i>h</i>.</p>
+    <div class="formula">Cₜ(h) = Bₜ·O·(1 − 0,03h)·[h + (1 − h)/(Sₜ/S₀)] + Tₜ/(Sₜ/S₀)</div>
+    <div class="limites">
+      <div><b>média ≥ 0</b><span>pior VPL médio entre os modelos</span></div>
+      <div><b>perda ≤ 25%</b><span>pior probabilidade de VPL negativo</span></div>
+      <div><b>cauda ≥ −3</b><span>pior média dos 5% piores caminhos (USD mi)</span></div>
+    </div>
+    <div class="duas" style="margin-top:6px">
+      <figure><img src="img/f5_perda.png" alt="Pior probabilidade de perda conforme aumenta o vínculo ao dólar; nenhum país chega ao limite de 25%" loading="lazy"></figure>
+      <figure><img src="img/f6_cauda.png" alt="Pior média dos 5% piores caminhos conforme aumenta o vínculo ao dólar" loading="lazy"></figure>
+    </div>
+    <div class="destaque" style="margin-top:14px">
+      <p style="margin:0"><b class="n">Nenhuma das 21 configurações passa em nenhum dos três países.</b> Mesmo com 100% do fluxo vinculado ao dólar, a pior probabilidade de perda fica em 43% (Brasil), 28% (México) e 31% (Índia). Pela regra definida antes, a resposta é <b>redesenhar ou adiar</b>, nunca afrouxar os limites para aprovar o projeto preferido.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-teto">
+    <h2 id="t-teto">5. Do “não” ao “quanto”: a fronteira inversa de capital</h2>
+    <p class="sub">Uma rejeição binária não diz o que mudar. A fronteira inversa calcula o maior investimento inicial que cumpre a mesma política de risco, para cada nível de vínculo ao dólar. Em todos os casos o limite ativo é a probabilidade de perda com deriva histórica.</p>
+    <figure><img src="img/f7_teto_capital.png" alt="Capital máximo admissível por país conforme o vínculo ao dólar, abaixo do orçamento de 10 milhões" loading="lazy"></figure>
+    <div class="tabela" style="margin-top:14px">
+      <table>
+        <thead><tr><th>País</th><th>Sem vínculo</th><th>50% em dólar</th><th>100% em dólar</th><th>Redução necessária (100%)</th></tr></thead>
+        <tbody>
+          <tr><td>Brasil</td><td class="n">7,94</td><td class="n">8,84</td><td class="n">9,45</td><td class="n">5,5%</td></tr>
+          <tr><td>México</td><td class="n">9,04</td><td class="n">9,53</td><td class="n">9,89</td><td class="n">1,1%</td></tr>
+          <tr><td>Índia</td><td class="n">9,25</td><td class="n">9,56</td><td class="n">9,80</td><td class="n">2,0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:8px;font-size:.8125rem">Capital máximo admissível em USD milhões, contra o orçamento original de 10. É meta de negociação, não custo de engenharia observado.</p>
+  </section>
+
+  <section aria-labelledby="t-gov">
+    <h2 id="t-gov">6. Da análise à governança</h2>
+    <p class="sub">Os resultados viram portões de decisão com responsável e evidência exigida, ligando a avaliação financeira à gestão do projeto (PMBOK, 7ª edição).</p>
+    <div class="tabela">
+      <table>
+        <thead><tr><th>Portão</th><th>Evidência exigida</th><th>Decisão</th></tr></thead>
+        <tbody>
+          <tr><td>G0 · Conceito</td><td>Necessidade de mercado, patrocinador, escopo</td><td>Seguir ou rejeitar</td></tr>
+          <tr><td>G1 · Viabilidade</td><td>Modelo validado, base do fluxo, mapa de moedas</td><td>Corrigir ou avançar</td></tr>
+          <tr><td>G2 · Desenho de risco</td><td>Fronteira FDR, estresse, contratos viáveis</td><td>Aprovar com condição, redesenhar ou adiar</td></tr>
+          <tr><td>G3 · Compromisso</td><td>Termos vinculantes, funding, contingência</td><td>Liberar capital ou parar</td></tr>
+          <tr><td>G4 · Entrega</td><td>Custo real, exposição cambial, VPL revisado</td><td>Continuar, escalar ou reavaliar</td></tr>
+          <tr><td>G5 · Benefícios</td><td>Fluxo realizado e lições aprendidas</td><td>Encerrar, remediar ou revisar a política</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-repro">
+    <h2 id="t-repro">Reproduzível do começo ao fim</h2>
+    <div class="card">
+      <p style="margin-top:0">O repositório refaz em Python todas as tabelas e figuras a partir dos dados do Apêndice A e da especificação do Apêndice B (sementes aleatórias 2023 e 202308). Os testes automáticos conferem cada valor publicado nas Tabelas 5, 6, 9, 10, 11, 12, 14 e 15, e todos batem com a dissertação.</p>
+      <div class="formula">pip install -r requirements.txt<br>python reproduzir.py<br>pytest -q</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-lim">
+    <h2 id="t-lim">Limites</h2>
+    <ul class="lim">
+      <li>O projeto é hipotético: serve para isolar o efeito do câmbio, não para recomendar investimento no Brasil, no México ou na Índia.</li>
+      <li>A amostra anual é pequena (22 variações por país); reamostrar ano a ano não preserva crises prolongadas.</li>
+      <li>As taxas mínimas de atratividade (14,57%, 12,89% e 13,34%) e o custo de 3% do vínculo ao dólar são ilustrativos.</li>
+      <li>Os limites de risco são escolhas de política, não tolerâncias estimadas; um comitê real deve fixá-los antes de ver os resultados.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Yury Cavalcante · Mestrado em Gestão de Projetos, Universidad Isabel I (2023). Texto da dissertação em inglês, revisado em 2026. Código sob licença MIT. <a href="https://yucavalcante.com/">yucavalcante.com</a>
+  </footer>
+</div>
+</body>
+</html>

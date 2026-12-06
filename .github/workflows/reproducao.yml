@@ -1,0 +1,23 @@
+name: Reprodução
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduzir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Testes contra as tabelas publicadas
+        run: pytest -q
+      - name: Reproduzir tabelas e figuras
+        run: python reproduzir.py
