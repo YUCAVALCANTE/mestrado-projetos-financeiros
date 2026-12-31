@@ -6,120 +6,30 @@
 <title>Mestrado · Análise crítica de projetos financeiros · Yury Cavalcante</title>
 <link rel="canonical" href="https://yucavalcante.com/mestrado-projetos-financeiros/">
 <meta name="description" content="Dissertação do Mestrado em Gestão de Projetos (Universidad Isabel I, 2023, nota 10): previsão de câmbio, Monte Carlo e o critério Forecast-to-Decision Robustness para aprovar projetos em mercados emergentes. Resultados reproduzidos em Python.">
-<style>
-:root {
-  --bg: #f2f2f7; --panel: #fff; --text: #1c1c1e; --muted: #6e6e73; --line: rgba(60,60,67,.14);
-  --fill: rgba(120,120,128,.12); --accent: #0a66c2; --ok: #248a3d; --bad: #c0362c;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #000; --panel: #1c1c1e; --text: #f5f5f7; --muted: #98989d; --line: rgba(84,84,88,.55); --fill: rgba(120,120,128,.24); --accent: #4ea1ff; --ok: #30d158; --bad: #ff6961; }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-a { color: var(--accent); }
-.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 64px; }
-.top { padding: 18px 0; font-size: .875rem; }
-.top a { text-decoration: none; }
-header { padding: 24px 0 8px; }
-.selo { display: inline-flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-.pill { font-size: .75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--fill); color: var(--text); }
-.pill.verde { background: rgba(52,199,89,.16); color: var(--ok); }
-h1 { font-size: clamp(1.9rem, 4.6vw, 2.75rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 10px; }
-.orig { color: var(--muted); font-style: italic; margin: 0 0 18px; }
-.lede { font-size: 1.125rem; color: var(--muted); text-wrap: pretty; margin: 0; }
-.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
-.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600; font-size: .9375rem; }
-.btn.primario { background: var(--text); color: var(--bg); border-color: var(--text); }
-section { margin-top: 44px; }
-h2 { font-size: 1.5rem; letter-spacing: -.015em; margin: 0 0 8px; }
-.sub { color: var(--muted); margin: 0 0 18px; text-wrap: pretty; }
-.card { background: var(--panel); border-radius: 16px; padding: 20px; border: 1px solid var(--line); }
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
-.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
-.tile b { display: block; font-size: 1.75rem; letter-spacing: -.02em; line-height: 1.1; }
-.tile span { color: var(--muted); font-size: .875rem; }
-blockquote { margin: 0; padding: 18px 20px; background: var(--panel); border-left: 4px solid var(--accent); border-radius: 12px; font-size: 1.0625rem; }
-.etapas { counter-reset: e; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.etapas li { counter-increment: e; position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 56px; }
-.etapas li::before { content: counter(e); position: absolute; left: 16px; top: 14px; width: 26px; height: 26px; border-radius: 999px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: .8125rem; font-weight: 700; }
-.etapas b { display: block; }
-.etapas span { color: var(--muted); font-size: .9375rem; }
-figure { margin: 18px 0 0; background: #fff; border-radius: 14px; padding: 12px; border: 1px solid var(--line); }
-figure img { width: 100%; height: auto; display: block; }
-figcaption { color: #6e6e73; font-size: .8125rem; margin-top: 6px; }
-.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.tabela { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: .9375rem; background: var(--panel); border-radius: 14px; overflow: hidden; }
-th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-th { font-size: .8125rem; color: var(--muted); font-weight: 600; }
-td.n { text-align: right; }
-tr:last-child td { border-bottom: 0; }
-.formula { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--fill); padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: .9rem; }
-.limites { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 14px; }
-.limites div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-.limites b { display: block; font-size: 1.25rem; }
-.limites span { color: var(--muted); font-size: .875rem; }
-.destaque { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
-.destaque b.n { color: var(--bad); }
-ul.lim { margin: 0; padding-left: 20px; color: var(--muted); }
-ul.lim li { margin: 4px 0; }
-footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); padding-top: 18px; }
-@media (max-width: 720px) {
-  .tiles { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .duas, .limites { grid-template-columns: 1fr; }
-}
-</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style id="tema-editorial">
-  /* Estética editorial de yucavalcante.com: papel, tinta e um único vermelho */
-  :root, :root:not([data-theme="light"]) { color-scheme: light; --bg: #f1ede4; --panel: #f7f4ed; --text: #151515; --muted: #66635c; --line: rgba(21,21,21,.14); --fill: #e6e0d2; --accent: #cf2a15; --ok: #5f7f72; --bad: #cf2a15; --code: #ebe6da; }
-  @media (prefers-color-scheme: dark) { :root, :root:not([data-theme="light"]) { color-scheme: dark; --bg: #161513; --panel: #201f1b; --text: #f1ede4; --muted: #a39e93; --line: rgba(241,237,228,.14); --fill: #2a2924; --accent: #e0432a; --ok: #8fb3a4; --bad: #e0432a; --code: #1c1b18; } }
-  :root[data-theme="dark"] { color-scheme: dark; --bg: #161513; --panel: #201f1b; --text: #f1ede4; --muted: #a39e93; --line: rgba(241,237,228,.14); --fill: #2a2924; --accent: #e0432a; --ok: #8fb3a4; --bad: #e0432a; --code: #1c1b18; }
-
-  body { font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  h1, h2 { letter-spacing: -.03em; font-weight: 700; }
-  ::selection { background: rgba(207, 42, 21, .22); }
-  body::after { content: "Keep moving forward."; display: block; clear: both; text-align: center; padding: 48px 16px 56px; font-weight: 700; font-size: 1.1rem; letter-spacing: -.01em; color: #cf2a15; }
-
-  .top a { color: var(--text); font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-  .top a::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
-  .top a:hover { color: var(--accent); }
-  h1 { font-size: clamp(2.2rem, 5.4vw, 3.4rem); line-height: 1.02; }
-  .btn { border-radius: 999px !important; border: 1.5px solid var(--text) !important; background: transparent !important; color: var(--text) !important; }
-  .btn:hover { background: var(--text) !important; color: var(--bg) !important; }
-  .btn.primario, .btn.primary { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
-  .btn.primario:hover, .btn.primary:hover { background: #a91f0e !important; border-color: #a91f0e !important; }
-  .pill { background: transparent !important; border: 1px solid var(--line); color: var(--text) !important; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem !important; }
-  .pill::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 1px; }
-  .tile, .como div, .cel, .artigo, .trilha a, table, figure, .card, .caixa, .box { border-radius: 4px !important; box-shadow: none !important; }
-  .tile { border-top: 2px solid var(--text) !important; }
-  .tile b { color: var(--accent); }
-  blockquote { border-radius: 2px !important; border-left-color: var(--accent) !important; }
-  .trilha a span { background: var(--accent) !important; color: #fff !important; }
-  h2::before { content: ""; display: inline-block; width: .42em; height: .42em; border-radius: 50%; background: var(--accent); margin-right: .35em; vertical-align: .12em; }
-  th { text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; color: var(--muted); }
-</style>
+<link rel="stylesheet" href="/academico/cartaz.css?v=1">
 </head>
 <body>
+<p class="palavra" aria-hidden="true">Câmbio</p>
 <div class="wrap">
   <nav class="top"><a href="https://yucavalcante.com/#academico">← Yury Cavalcante · Trabalhos acadêmicos</a></nav>
 
-  <header>
-    <div class="selo">
-      <span class="pill">Mestrado em Gestão de Projetos</span>
-      <span class="pill">Universidad Isabel I · Espanha · jan–ago/2023</span>
-      <span class="pill verde">nota 10 · média do curso 9,66</span>
-    </div>
+  <header class="cartaz cartaz--alto">
     <h1>Análise crítica de projetos financeiros em mercados emergentes</h1>
+    <ul class="ficha">
+      <li>Mestrado em Gestão de Projetos</li>
+      <li>Universidad Isabel I · Espanha · jan–ago/2023</li>
+      <li>nota 10 · média do curso 9,66</li>
+    </ul>
     <p class="orig">Critical Analysis of Financial Projects: From Quantitative Mathematics and Predictive Models to Economic Understanding, Exploring Risks and Returns in Emerging Markets</p>
     <p class="lede">Um projeto pode ter VPL positivo no cenário base e, ainda assim, perder dinheiro na maioria dos futuros plausíveis. A dissertação junta previsão de câmbio avaliada fora da amostra, fluxo de caixa descontado e 50 mil simulações de Monte Carlo para responder a uma pergunta de gestão: <b>quando aprovar um projeto em mercado emergente, e o que mudar quando ele não passa.</b></p>
     <div class="acoes">
       <a class="btn primario" href="dissertacao.pdf">Ler a dissertação (PDF, em inglês)</a>
       <a class="btn" href="https://github.com/YUCAVALCANTE/mestrado-projetos-financeiros">Código e dados no GitHub</a>
     </div>
+    <figure class="arte"><!-- arte --><svg viewBox="0 0 1080 430" aria-hidden="true" focusable="false" style="isolation:isolate"><g class="mistura" fill="var(--petroleo)"><g class="anda" style="--ax:-120px"><path d="M-270 60.5C-172 60.5 -98 12.5 0 12.5C98 12.5 172 60.5 270 60.5C368 60.5 442 12.5 540 12.5C638 12.5 712 60.5 810 60.5C908 60.5 982 12.5 1080 12.5C1178 12.5 1252 60.5 1350 60.5C1448 60.5 1522 12.5 1620 12.5L1620 39.5C1522 39.5 1448 87.5 1350 87.5C1252 87.5 1178 39.5 1080 39.5C982 39.5 908 87.5 810 87.5C712 87.5 638 39.5 540 39.5C442 39.5 368 87.5 270 87.5C172 87.5 98 39.5 0 39.5C-98 39.5 -172 87.5 -270 87.5z"/><path d="M-270 106.5C-172 106.5 -98 58.5 0 58.5C98 58.5 172 106.5 270 106.5C368 106.5 442 58.5 540 58.5C638 58.5 712 106.5 810 106.5C908 106.5 982 58.5 1080 58.5C1178 58.5 1252 106.5 1350 106.5C1448 106.5 1522 58.5 1620 58.5L1620 85.5C1522 85.5 1448 133.5 1350 133.5C1252 133.5 1178 85.5 1080 85.5C982 85.5 908 133.5 810 133.5C712 133.5 638 85.5 540 85.5C442 85.5 368 133.5 270 133.5C172 133.5 98 85.5 0 85.5C-98 85.5 -172 133.5 -270 133.5z"/><path d="M-270 152.5C-172 152.5 -98 104.5 0 104.5C98 104.5 172 152.5 270 152.5C368 152.5 442 104.5 540 104.5C638 104.5 712 152.5 810 152.5C908 152.5 982 104.5 1080 104.5C1178 104.5 1252 152.5 1350 152.5C1448 152.5 1522 104.5 1620 104.5L1620 131.5C1522 131.5 1448 179.5 1350 179.5C1252 179.5 1178 131.5 1080 131.5C982 131.5 908 179.5 810 179.5C712 179.5 638 131.5 540 131.5C442 131.5 368 179.5 270 179.5C172 179.5 98 131.5 0 131.5C-98 131.5 -172 179.5 -270 179.5z"/><path d="M-270 198.5C-172 198.5 -98 150.5 0 150.5C98 150.5 172 198.5 270 198.5C368 198.5 442 150.5 540 150.5C638 150.5 712 198.5 810 198.5C908 198.5 982 150.5 1080 150.5C1178 150.5 1252 198.5 1350 198.5C1448 198.5 1522 150.5 1620 150.5L1620 177.5C1522 177.5 1448 225.5 1350 225.5C1252 225.5 1178 177.5 1080 177.5C982 177.5 908 225.5 810 225.5C712 225.5 638 177.5 540 177.5C442 177.5 368 225.5 270 225.5C172 225.5 98 177.5 0 177.5C-98 177.5 -172 225.5 -270 225.5z"/><path d="M-270 244.5C-172 244.5 -98 196.5 0 196.5C98 196.5 172 244.5 270 244.5C368 244.5 442 196.5 540 196.5C638 196.5 712 244.5 810 244.5C908 244.5 982 196.5 1080 196.5C1178 196.5 1252 244.5 1350 244.5C1448 244.5 1522 196.5 1620 196.5L1620 223.5C1522 223.5 1448 271.5 1350 271.5C1252 271.5 1178 223.5 1080 223.5C982 223.5 908 271.5 810 271.5C712 271.5 638 223.5 540 223.5C442 223.5 368 271.5 270 271.5C172 271.5 98 223.5 0 223.5C-98 223.5 -172 271.5 -270 271.5z"/><path d="M-270 290.5C-172 290.5 -98 242.5 0 242.5C98 242.5 172 290.5 270 290.5C368 290.5 442 242.5 540 242.5C638 242.5 712 290.5 810 290.5C908 290.5 982 242.5 1080 242.5C1178 242.5 1252 290.5 1350 290.5C1448 290.5 1522 242.5 1620 242.5L1620 269.5C1522 269.5 1448 317.5 1350 317.5C1252 317.5 1178 269.5 1080 269.5C982 269.5 908 317.5 810 317.5C712 317.5 638 269.5 540 269.5C442 269.5 368 317.5 270 317.5C172 317.5 98 269.5 0 269.5C-98 269.5 -172 317.5 -270 317.5z"/><path d="M-270 336.5C-172 336.5 -98 288.5 0 288.5C98 288.5 172 336.5 270 336.5C368 336.5 442 288.5 540 288.5C638 288.5 712 336.5 810 336.5C908 336.5 982 288.5 1080 288.5C1178 288.5 1252 336.5 1350 336.5C1448 336.5 1522 288.5 1620 288.5L1620 315.5C1522 315.5 1448 363.5 1350 363.5C1252 363.5 1178 315.5 1080 315.5C982 315.5 908 363.5 810 363.5C712 363.5 638 315.5 540 315.5C442 315.5 368 363.5 270 363.5C172 363.5 98 315.5 0 315.5C-98 315.5 -172 363.5 -270 363.5z"/><path d="M-270 382.5C-172 382.5 -98 334.5 0 334.5C98 334.5 172 382.5 270 382.5C368 382.5 442 334.5 540 334.5C638 334.5 712 382.5 810 382.5C908 382.5 982 334.5 1080 334.5C1178 334.5 1252 382.5 1350 382.5C1448 382.5 1522 334.5 1620 334.5L1620 361.5C1522 361.5 1448 409.5 1350 409.5C1252 409.5 1178 361.5 1080 361.5C982 361.5 908 409.5 810 409.5C712 409.5 638 361.5 540 361.5C442 361.5 368 409.5 270 409.5C172 409.5 98 361.5 0 361.5C-98 361.5 -172 409.5 -270 409.5z"/></g></g><g class="mistura" fill="var(--accent)"><g class="anda" style="--ax:120px"><path d="M-270 12.5C-172 12.5 -98 60.5 0 60.5C98 60.5 172 12.5 270 12.5C368 12.5 442 60.5 540 60.5C638 60.5 712 12.5 810 12.5C908 12.5 982 60.5 1080 60.5C1178 60.5 1252 12.5 1350 12.5C1448 12.5 1522 60.5 1620 60.5L1620 87.5C1522 87.5 1448 39.5 1350 39.5C1252 39.5 1178 87.5 1080 87.5C982 87.5 908 39.5 810 39.5C712 39.5 638 87.5 540 87.5C442 87.5 368 39.5 270 39.5C172 39.5 98 87.5 0 87.5C-98 87.5 -172 39.5 -270 39.5z"/><path d="M-270 58.5C-172 58.5 -98 106.5 0 106.5C98 106.5 172 58.5 270 58.5C368 58.5 442 106.5 540 106.5C638 106.5 712 58.5 810 58.5C908 58.5 982 106.5 1080 106.5C1178 106.5 1252 58.5 1350 58.5C1448 58.5 1522 106.5 1620 106.5L1620 133.5C1522 133.5 1448 85.5 1350 85.5C1252 85.5 1178 133.5 1080 133.5C982 133.5 908 85.5 810 85.5C712 85.5 638 133.5 540 133.5C442 133.5 368 85.5 270 85.5C172 85.5 98 133.5 0 133.5C-98 133.5 -172 85.5 -270 85.5z"/><path d="M-270 104.5C-172 104.5 -98 152.5 0 152.5C98 152.5 172 104.5 270 104.5C368 104.5 442 152.5 540 152.5C638 152.5 712 104.5 810 104.5C908 104.5 982 152.5 1080 152.5C1178 152.5 1252 104.5 1350 104.5C1448 104.5 1522 152.5 1620 152.5L1620 179.5C1522 179.5 1448 131.5 1350 131.5C1252 131.5 1178 179.5 1080 179.5C982 179.5 908 131.5 810 131.5C712 131.5 638 179.5 540 179.5C442 179.5 368 131.5 270 131.5C172 131.5 98 179.5 0 179.5C-98 179.5 -172 131.5 -270 131.5z"/><path d="M-270 150.5C-172 150.5 -98 198.5 0 198.5C98 198.5 172 150.5 270 150.5C368 150.5 442 198.5 540 198.5C638 198.5 712 150.5 810 150.5C908 150.5 982 198.5 1080 198.5C1178 198.5 1252 150.5 1350 150.5C1448 150.5 1522 198.5 1620 198.5L1620 225.5C1522 225.5 1448 177.5 1350 177.5C1252 177.5 1178 225.5 1080 225.5C982 225.5 908 177.5 810 177.5C712 177.5 638 225.5 540 225.5C442 225.5 368 177.5 270 177.5C172 177.5 98 225.5 0 225.5C-98 225.5 -172 177.5 -270 177.5z"/><path d="M-270 196.5C-172 196.5 -98 244.5 0 244.5C98 244.5 172 196.5 270 196.5C368 196.5 442 244.5 540 244.5C638 244.5 712 196.5 810 196.5C908 196.5 982 244.5 1080 244.5C1178 244.5 1252 196.5 1350 196.5C1448 196.5 1522 244.5 1620 244.5L1620 271.5C1522 271.5 1448 223.5 1350 223.5C1252 223.5 1178 271.5 1080 271.5C982 271.5 908 223.5 810 223.5C712 223.5 638 271.5 540 271.5C442 271.5 368 223.5 270 223.5C172 223.5 98 271.5 0 271.5C-98 271.5 -172 223.5 -270 223.5z"/><path d="M-270 242.5C-172 242.5 -98 290.5 0 290.5C98 290.5 172 242.5 270 242.5C368 242.5 442 290.5 540 290.5C638 290.5 712 242.5 810 242.5C908 242.5 982 290.5 1080 290.5C1178 290.5 1252 242.5 1350 242.5C1448 242.5 1522 290.5 1620 290.5L1620 317.5C1522 317.5 1448 269.5 1350 269.5C1252 269.5 1178 317.5 1080 317.5C982 317.5 908 269.5 810 269.5C712 269.5 638 317.5 540 317.5C442 317.5 368 269.5 270 269.5C172 269.5 98 317.5 0 317.5C-98 317.5 -172 269.5 -270 269.5z"/><path d="M-270 288.5C-172 288.5 -98 336.5 0 336.5C98 336.5 172 288.5 270 288.5C368 288.5 442 336.5 540 336.5C638 336.5 712 288.5 810 288.5C908 288.5 982 336.5 1080 336.5C1178 336.5 1252 288.5 1350 288.5C1448 288.5 1522 336.5 1620 336.5L1620 363.5C1522 363.5 1448 315.5 1350 315.5C1252 315.5 1178 363.5 1080 363.5C982 363.5 908 315.5 810 315.5C712 315.5 638 363.5 540 363.5C442 363.5 368 315.5 270 315.5C172 315.5 98 363.5 0 363.5C-98 363.5 -172 315.5 -270 315.5z"/><path d="M-270 334.5C-172 334.5 -98 382.5 0 382.5C98 382.5 172 334.5 270 334.5C368 334.5 442 382.5 540 382.5C638 382.5 712 334.5 810 334.5C908 334.5 982 382.5 1080 382.5C1178 382.5 1252 334.5 1350 334.5C1448 334.5 1522 382.5 1620 382.5L1620 409.5C1522 409.5 1448 361.5 1350 361.5C1252 361.5 1178 409.5 1080 409.5C982 409.5 908 361.5 810 361.5C712 361.5 638 409.5 540 409.5C442 409.5 368 361.5 270 361.5C172 361.5 98 409.5 0 409.5C-98 409.5 -172 361.5 -270 361.5z"/></g></g></svg><!-- /arte --><figcaption>A mesma operação, duas ondas: o caixa nasce em moeda local, mas o retorno é medido em dólar.</figcaption></figure>
   </header>
 
   <section aria-labelledby="t-numeros">
@@ -166,7 +76,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 
     <p class="sub">No cenário base, o VPL fica perto de zero nos três países; a depreciação que o projeto aguenta varia de 3,9% (Brasil) a 5,4% (México) ao ano. Com a mesma taxa de 13% e o mesmo câmbio, os três teriam exatamente o mesmo valor: é o controle interno do experimento.</p>
     <div class="tabela">
       <table>
-        <thead><tr><th>País</th><th>Pessimista</th><th>Base</th><th>Otimista</th><th>Depreciação de equilíbrio</th></tr></thead>
+        <thead><tr><th>País</th><th class="n">Pessimista</th><th class="n">Base</th><th class="n">Otimista</th><th class="n">Depreciação de equilíbrio</th></tr></thead>
         <tbody>
           <tr><td>Brasil</td><td class="n">−4,58</td><td class="n">−0,32</td><td class="n">2,44</td><td class="n">3,88%</td></tr>
           <tr><td>México</td><td class="n">−4,31</td><td class="n">0,11</td><td class="n">3,00</td><td class="n">5,36%</td></tr>
@@ -184,7 +94,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 
     <figure><img src="img/f4_distribuicao.png" alt="Distribuição do VPL em 50 mil caminhos para os três países" loading="lazy"></figure>
     <div class="tabela" style="margin-top:14px">
       <table>
-        <thead><tr><th>País</th><th>Câmbio</th><th>Média</th><th>P05</th><th>Perda</th><th>Média dos 5% piores</th></tr></thead>
+        <thead><tr><th>País</th><th>Câmbio</th><th class="n">Média</th><th class="n">P05</th><th class="n">Perda</th><th class="n">Média dos 5% piores</th></tr></thead>
         <tbody>
           <tr><td>Brasil</td><td>deriva histórica</td><td class="n">−0,56</td><td class="n">−3,93</td><td class="n">62,6%</td><td class="n">−4,53</td></tr>
           <tr><td>Brasil</td><td>deriva zero</td><td class="n">0,93</td><td class="n">−2,98</td><td class="n">39,0%</td><td class="n">−3,66</td></tr>
@@ -210,7 +120,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 
       <figure><img src="img/f5_perda.png" alt="Pior probabilidade de perda conforme aumenta o vínculo ao dólar; nenhum país chega ao limite de 25%" loading="lazy"></figure>
       <figure><img src="img/f6_cauda.png" alt="Pior média dos 5% piores caminhos conforme aumenta o vínculo ao dólar" loading="lazy"></figure>
     </div>
-    <div class="destaque" style="margin-top:14px">
+    <div class="destaque">
       <p style="margin:0"><b class="n">Nenhuma das 21 configurações passa em nenhum dos três países.</b> Mesmo com 100% do fluxo vinculado ao dólar, a pior probabilidade de perda fica em 43% (Brasil), 28% (México) e 31% (Índia). Pela regra definida antes, a resposta é <b>redesenhar ou adiar</b>, nunca afrouxar os limites para aprovar o projeto preferido.</p>
     </div>
   </section>
@@ -221,7 +131,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 
     <figure><img src="img/f7_teto_capital.png" alt="Capital máximo admissível por país conforme o vínculo ao dólar, abaixo do orçamento de 10 milhões" loading="lazy"></figure>
     <div class="tabela" style="margin-top:14px">
       <table>
-        <thead><tr><th>País</th><th>Sem vínculo</th><th>50% em dólar</th><th>100% em dólar</th><th>Redução necessária (100%)</th></tr></thead>
+        <thead><tr><th>País</th><th class="n">Sem vínculo</th><th class="n">50% em dólar</th><th class="n">100% em dólar</th><th class="n">Redução necessária (100%)</th></tr></thead>
         <tbody>
           <tr><td>Brasil</td><td class="n">7,94</td><td class="n">8,84</td><td class="n">9,45</td><td class="n">5,5%</td></tr>
           <tr><td>México</td><td class="n">9,04</td><td class="n">9,53</td><td class="n">9,89</td><td class="n">1,1%</td></tr>
@@ -252,7 +162,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 
 
   <section aria-labelledby="t-repro">
     <h2 id="t-repro">Reproduzível do começo ao fim</h2>
-    <div class="card">
+    <div>
       <p style="margin-top:0">O repositório refaz em Python todas as tabelas e figuras a partir dos dados do Apêndice A e da especificação do Apêndice B (sementes aleatórias 2023 e 202308). Os testes automáticos conferem cada valor publicado nas Tabelas 5, 6, 9, 10, 11, 12, 14 e 15, e todos batem com a dissertação.</p>
       <div class="formula">pip install -r requirements.txt<br>python reproduzir.py<br>pytest -q</div>
     </div>
