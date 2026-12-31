@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -24,13 +25,19 @@ RES = fdr.RAIZ / "resultados"
 IMG = fdr.RAIZ / "docs" / "img"
 RES.mkdir(exist_ok=True)
 IMG.mkdir(parents=True, exist_ok=True)
-CORES = {"Brasil": "#0a7d4f", "México": "#c2410c", "Índia": "#1d4ed8"}
+CORES = {"Brasil": "#cf2a15", "México": "#151515", "Índia": "#b8923a"}
 MODELOS = {"Ingênuo": 0, "Deriva": 1, "AR(1)": 2}
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 10, "axes.spines.top": False,
-    "axes.spines.right": False, "axes.grid": True, "grid.alpha": 0.25, "figure.dpi": 150,
-    "savefig.bbox": "tight", "axes.titleweight": "bold", "axes.titlesize": 11,
+    # Paleta dos cartazes: fundo transparente, tinta, vermelho e ouro
+    "font.family": ["Arial", "DejaVu Sans"], "font.size": 10, "text.color": "#151515",
+    "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
+    "axes.edgecolor": "#151515", "axes.linewidth": 1.4, "axes.labelcolor": "#66635c",
+    "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True, "grid.color": "#151515",
+    "grid.alpha": 0.14, "xtick.color": "#66635c", "ytick.color": "#66635c",
+    "xtick.major.size": 0, "ytick.major.size": 0, "figure.dpi": 200, "savefig.bbox": "tight",
+    "savefig.transparent": True, "axes.titleweight": "bold", "axes.titlesize": 12,
+    "axes.titlelocation": "left", "axes.titlepad": 14, "axes.titlecolor": "#151515",
 })
 
 
@@ -39,6 +46,10 @@ def salvar_csv(nome: str, cabecalho: list[str], linhas: list[list]) -> None:
         w = csv.writer(f)
         w.writerow(cabecalho)
         w.writerows(linhas)
+
+
+def quebra(s: str, largura: int = 40) -> str:
+    return textwrap.fill(s, largura)
 
 
 def fig(nome: str) -> None:
@@ -56,11 +67,11 @@ salvar_csv("t4_estatisticas_cambio.csv", ["pais", "cambio_2000", "cambio_2022",
                                           "media_var_log_pct", "desvio_pct"],
            [[p, S[0, c], S[-1, c], round(d[:, c].mean() * 100, 2),
              round(d[:, c].std(ddof=1) * 100, 2)] for c, p in enumerate(fdr.PAISES)])
-plt.figure(figsize=(7, 3.6))
+plt.figure(figsize=(4.9, 3.7))
 for c, p in enumerate(fdr.PAISES):
     plt.plot(anos, S[:, c] / S[0, c] * 100, label=p, color=CORES[p], lw=2)
 plt.axhline(100, color="#888", lw=0.8)
-plt.title("Câmbio anual médio, 2000 = 100 (moeda local por dólar)")
+plt.title(quebra("Câmbio anual médio, 2000 = 100 (moeda local por dólar)"))
 plt.legend(frameon=False)
 fig("f1_cambio.png")
 
@@ -71,15 +82,15 @@ for c, p in enumerate(fdr.PAISES):
         linhas.append([p, m, round(prev.mae[c, k], 2), round(prev.rmse[c, k], 2),
                        round(prev.pesos[c, k] * 100, 1)])
 salvar_csv("t5_t6_previsao.csv", ["pais", "modelo", "mae_x100", "rmse_x100", "peso_pct"], linhas)
-plt.figure(figsize=(7, 3.4))
+plt.figure(figsize=(4.9, 3.7))
 x = np.arange(3)
 for k, (m, j) in enumerate(MODELOS.items()):
     plt.bar(x + (k - 1) * 0.26, prev.rmse[:, j], 0.26, label=m,
-            color=["#9ca3af", "#111827", "#6b7280"][k])
+            color=["#b9b1a0", "#cf2a15", "#151515"][k])
 plt.xticks(x, fdr.PAISES)
 plt.ylabel("RMSE × 100 (pontos log)")
-plt.title("Erro de previsão fora da amostra, 2011–2022: a deriva vence nos três países")
-plt.legend(frameon=False, ncol=3)
+plt.title(quebra("Erro de previsão fora da amostra, 2011–2022: a deriva vence nos três países"))
+plt.legend(frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(-0.02, -0.08))
 fig("f2_rmse.png")
 
 # Tabelas 9 e 10, figura 3 ----------------------------------------------------------------
@@ -125,7 +136,7 @@ plt.axvline(0, color="#111", lw=0.8)
 plt.xlabel("VPL (USD milhões)")
 plt.yticks([])
 plt.title("50 mil caminhos de Monte Carlo (deriva histórica)")
-plt.legend(frameon=False, fontsize=8.5, loc="upper left")
+plt.legend(frameon=False, fontsize=9, loc="upper left", bbox_to_anchor=(-0.02, -0.16))
 fig("f4_distribuicao.png")
 
 # Tabela 14, figuras 5 e 6 ----------------------------------------------------------------
@@ -142,14 +153,14 @@ for nome, chave, limite, titulo, rotulo in [
      "probabilidade de VPL < 0 (%)"),
     ("f6_cauda.png", "ltm5", -3, "Pior média dos 5% piores caminhos", "USD milhões"),
 ]:
-    plt.figure(figsize=(7, 3.4))
+    plt.figure(figsize=(4.9, 3.7))
     for p, g in grades.items():
         plt.plot([x["h"] * 100 for x in g], [x[chave] for x in g], color=CORES[p], lw=2, label=p)
-    plt.axhline(limite, color="#b91c1c", ls="--", lw=1.2, label="limite da política de risco")
-    plt.xlabel("Parcela do fluxo operacional vinculada ao dólar (%)")
+    plt.axhline(limite, color="#66635c", ls="--", lw=1.2, label="limite da política de risco")
+    plt.xlabel("Fluxo vinculado ao dólar (%)")
     plt.ylabel(rotulo)
-    plt.title(titulo)
-    plt.legend(frameon=False, fontsize=8.5)
+    plt.title(quebra(titulo))
+    plt.legend(frameon=False, fontsize=9, ncol=2, loc="upper left", bbox_to_anchor=(-0.02, -0.18))
     fig(nome)
 
 # Tabela 15, figura 7 ---------------------------------------------------------------------
